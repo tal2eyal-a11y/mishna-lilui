@@ -3,65 +3,49 @@
 האתר רץ על פורט **8788** (כדי לא להתנגש ב־`nvidia-math-lab` שרץ על 8787).
 הקוד עולה ל־GitHub, ובכל `push` ל־`main` ה־workflow מושך את השינוי, מתקין תלויות, מפעיל מחדש את PM2 ובודק `/api/health`.
 
-## 1. ריפו ב־GitHub
+## 1. ריפו ב־GitHub — כבר מוכן ✅
 
-```powershell
-cd "C:\Users\user\Documents\פרויקט ברירת מחדל\mishna-lilui"
-git init
-git add .
-git commit -m "v1.0 - mishna lilui PWA"
-git branch -M main
-git remote add origin https://github.com/<YOUR-USER>/mishna-lilui.git
-git push -u origin main
-```
+הריפו **ציבורי** (אין בו סודות; `app/data/` ו־`.env` לא עולים ל־Git):
 
-`app/data/` ו־`.env` לא עולים ל־Git (ראו `.gitignore`).
+**https://github.com/tal2eyal-a11y/mishna-lilui**
+
+הקוד כבר נדחף לענף `main`. בכל `push` חדש ה־workflow `.github/workflows/deploy.yml` רץ אוטומטית.
 
 ## 2. הכנת ה־VPS (פעם אחת)
 
-מתחברים ב־SSH ומריצים:
-
-```bash
-mkdir -p ~/apps
-cd ~/apps
-git clone https://github.com/<YOUR-USER>/mishna-lilui.git
-cd mishna-lilui
-npm ci --omit=dev
-node --check app/server.js
-pm2 start ecosystem.config.cjs
-pm2 save
-pm2 startup     # מריצים בדיוק את השורה שהודפסה
-curl http://127.0.0.1:8788/api/health
-```
-
-אם Node ו־PM2 עדיין לא מותקנים (כמו ב־`nvidia-math-lab`):
+ה־workflow עושה הכל בעצמו — שוכב את הריפו אם צריך, מריץ `npm ci`, מפעיל PM2 ובודק בריאות.
+רק צריך שיהיו מותקנים Node 20+ ו־PM2 (כמו ב־`nvidia-math-lab`):
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt install -y nodejs nginx
 sudo npm install -g pm2
+pm2 startup     # מריצים בדיוק את השורה שהודפסה
 ```
 
-## 3. סודות ב־GitHub Actions
+בדיקה ידנית אחרי הפריסה: `curl http://127.0.0.1:8788/api/health`
 
-ב־**Settings → Secrets and variables → Actions** מוסיפים:
+## 3. סודות ב־GitHub Actions — נשאר לכם להוסיף
+
+ב־**Settings → Secrets and variables → Actions → New repository secret** מוסיפים:
 
 | שם | ערך |
 |---|---|
-| `VPS_HOST` | כתובת ה־IP של ה־VPS |
+| `VPS_HOST` | כתובת ה־IP של ה־VPS (העתיקו מ־`nvidia-math-lab`) |
 | `VPS_USER` | שם משתמש ה־SSH |
-| `VPS_SSH_KEY` | המפתח הפרטי המלא |
+| `VPS_SSH_KEY` | המפתח הפרטי המלא, כולל `-----BEGIN...` ו־`-----END...` |
 
-אם משתמשים באותו VPS כמו הפרויקט הקודם, אפשר להעתיק משם את הערכים.
+אחרי שמירת הסודות: **Actions → Deploy Mishna Lilui to VPS → Run workflow**.
+המפתח לעולם לא עובר דרך הקוד או הקבצים.
 
-## 4. דומיין ו־HTTPS (מומלץ מאוד לאפליקציה בטלפון)
+## 4. דומיין ו־HTTPS — 1.computal.co.il
 
-**חשוב:** PWA דורש HTTPS (except localhost). בלי זה לא ניתן להתקין בטלפון.
+**חשוב:** PWA דורש HTTPS (פרט ל־localhost). בלי זה לא ניתן להתקין בטלפון.
 
 ```nginx
 server {
     listen 80;
-    server_name mishna.example.com;
+    server_name 1.computal.co.il;
 
     location / {
         proxy_pass http://127.0.0.1:8788;
@@ -76,15 +60,16 @@ server {
 ```bash
 sudo ln -s /etc/nginx/sites-available/mishna /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d mishna.example.com
+sudo certbot --nginx -d 1.computal.co.il
 ```
 
-אחרי ש־HTTPS עובד, מוסיפים למשתמשי הסביבה של PM2:
+אחרי ש־HTTPS עובד, מוסיפים ב־**Settings → Secrets and variables → Actions → Variables** משתנה:
 
-```bash
-export COOKIE_SECURE=true
-pm2 restart mishna-lilui --update-env
-```
+| שם | ערך |
+|---|---|
+| `COOKIE_SECURE` | `true` |
+
+ואז מריצים שוב את ה־workflow — הקובץ `Set-Cookie` יכלול `Secure`.
 
 ## 5. שגרת עבודה
 
