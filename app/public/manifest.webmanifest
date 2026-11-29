@@ -1,0 +1,17 @@
+{
+  "name": "משניות לע\"נ — מעקב לימוד שס",
+  "short_name": "משניות",
+  "description": "לימוד ומעקב משניות לעילוי נשמה",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "he",
+  "dir": "rtl",
+  "background_color": "#f8f5ee",
+  "theme_color": "#0d5c54",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

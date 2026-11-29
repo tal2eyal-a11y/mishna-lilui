@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d5c54">
+  <meta name="description" content="מעקב לימוד משניות לע\"נ — אתר ואפליקציה להתקנה בטלפון">
+  <title>משניות לע&quot;נ</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">✓</span>
+      <div>
+        <strong>משניות לע&quot;נ</strong>
+        <small id="projectSub">לימוד שס שלם, משנה אחר משנה</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <select id="projectSelect" aria-label="בחירת פרויקט" class="hidden"></select>
+      <button id="installBtn" class="btn ghost small hidden">התקן בטלפון</button>
+      <button id="logoutBtn" class="btn ghost small hidden">יציאה</button>
+    </div>
+  </header>
+
+  <section id="authScreen" class="screen auth-screen">
+    <div class="auth-card card">
+      <div class="auth-illustration" aria-hidden="true">
+        <div class="seal">משנה</div>
+      </div>
+      <h1 id="authTitle">ברוכים הבאים</h1>
+      <p class="muted" id="authSubtitle">היכנסו כדי להמשיך את הלימוד לעילוי נשמה.</p>
+      <form id="authForm">
+        <label>מספר טלפון
+          <input id="authPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0521234567" required>
+        </label>
+        <label id="nameField" class="hidden">שם להצגה (לא חובה)
+          <input id="authName" type="text" autocomplete="name" placeholder="שמך">
+        </label>
+        <label>סיסמה
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="לפחות 6 תווים" required>
+        </label>
+        <button class="btn primary wide" type="submit" id="authSubmit">כניסה</button>
+      </form>
+      <button class="link-btn" id="toggleAuth">אני חדש כאן — יצירת חשבון</button>
+      <p class="hint">הנתונים נשמרים בשרת שלכם; הסיסמה מאוחסנת כ־hash בלבד.</p>
+    </div>
+  </section>
+
+  <main id="mainScreen" class="screen hidden">
+    <section id="onboarding" class="card hidden">
+      <h2>ניצור פרויקט לע&quot;נ</h2>
+      <p class="muted">כל פרויקט הוא מסגרת לימוד נפרדת — עם תאריך יעד, יארצייט וחברים.</p>
+      <form id="projectForm" class="grid-form">
+        <label>שם הנפטר (לעילוי נשמת)
+          <input id="newNiftar" type="text" placeholder="שם הנפטר">
+        </label>
+        <label>שם הפרויקט
+          <input id="newTitle" type="text" placeholder="למשל: משניות לעילוי נשמת..." required>
+        </label>
+        <label>תאריך יעד לסיום השס
+          <input id="newTarget" type="date">
+        </label>
+        <fieldset>
+          <legend>יארצייט (עברי)</legend>
+          <div class="inline">
+            <input id="newYom" type="number" min="1" max="30" placeholder="יום" aria-label="יום בחודש">
+            <select id="newMonth" aria-label="חודש עברי"></select>
+          </div>
+        </fieldset>
+        <button class="btn primary wide" type="submit">יצירת פרויקט</button>
+      </form>
+    </section>
+
+    <div id="appArea">
+      <nav class="tabs" aria-label="ניווט ראשי">
+        <button class="tab active" data-tab="study">לימוד</button>
+        <button class="tab" data-tab="report">דוח</button>
+        <button class="tab" data-tab="reminders">תזכורות</button>
+        <button class="tab" data-tab="members">חברים</button>
+        <button class="tab" data-tab="settings">הגדרות</button>
+      </nav>
+
+      <section id="tab-study" class="tab-panel active">
+        <div class="study-toolbar">
+          <div id="crumbs" class="crumbs"></div>
+          <input id="searchTractates" class="search" type="search" placeholder="חיפוש מסכת...">
+        </div>
+        <div id="studyContent"></div>
+      </section>
+
+      <section id="tab-report" class="tab-panel hidden">
+        <div id="reportContent"></div>
+      </section>
+
+      <section id="tab-reminders" class="tab-panel hidden">
+        <div class="card">
+          <h2>תזכורות</h2>
+          <p class="muted">בחרו מתי להציג תזכורת, והורידו קובץ לוח שנה כדי לקבל אותה גם בטלפון.</p>
+          <form id="reminderForm" class="grid-form">
+            <label>סוג תזכורת
+              <select id="remKind">
+                <option value="daily">יומית — זמן קבוע ללימוד</option>
+                <option value="weekly">שבועית — יום בשבוע</option>
+                <option value="target">ביום היעד לסיום השס</option>
+                <option value="yahrzeit">ביום היארצייט</option>
+                <option value="completion">עם סיום כל השס</option>
+              </select>
+            </label>
+            <label>שעה
+              <input id="remTime" type="time" value="20:30">
+            </label>
+            <label id="weekdayField" class="hidden">יום בשבוע
+              <select id="remWeekday">
+                <option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option>
+                <option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option>
+                <option value="6">שבת</option>
+              </select>
+            </label>
+            <button class="btn primary wide" type="submit">שמירת תזכורת</button>
+          </form>
+        </div>
+        <div id="reminderList" class="list"></div>
+        <div class="card"><a id="icsLink" class="btn ghost wide" download href="#">הורדת תזכורות ללוח שנה (.ics)</a></div>
+      </section>
+
+      <section id="tab-members" class="tab-panel hidden">
+        <div class="card">
+          <h2>חברי הפרויקט</h2>
+          <p class="muted">הוסיפו חבר שכבר נרשם לאפליקציה, כדי שיראה את הלימוד ויקבל תזכורות.</p>
+          <form id="memberForm" class="inline">
+            <input id="memberPhone" type="tel" inputmode="numeric" placeholder="מספר טלפון" required>
+            <button class="btn primary" type="submit">הוספה</button>
+          </form>
+        </div>
+        <div id="memberList" class="list"></div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="card">
+          <h2>פרטי הפרויקט</h2>
+          <form id="editProjectForm" class="grid-form">
+            <label>שם הנפטר
+              <input id="editNiftar" type="text">
+            </label>
+            <label>שם הפרויקט
+              <input id="editTitle" type="text" required>
+            </label>
+            <label>תאריך יעד
+              <input id="editTarget" type="date">
+            </label>
+            <fieldset>
+              <legend>יארצייט עברי</legend>
+              <div class="inline">
+                <input id="editYom" type="number" min="1" max="30" placeholder="יום">
+                <select id="editMonth"></select>
+              </div>
+            </fieldset>
+            <button class="btn primary wide" type="submit">שמירה</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>התקנה בטלפון</h2>
+          <p class="muted" id="installHelp">ב־Android: תפריט הדפדפן → "התקן אפליקציה". ב־iPhone: שיתוף → "הוסף למסך הבית".</p>
+          <button class="btn ghost" id="installBtn2">התקן עכשיו</button>
+        </div>
+        <div class="card">
+          <h2>שאלת חזרה (אופציונלי)</h2>
+          <p class="muted">דורש מפתח NVIDIA Build. המפתח נשמר בזיכרון השרת בלבד, ולא בקבצים.</p>
+          <div class="inline">
+            <input id="apiKey" type="password" placeholder="nvapi-...">
+            <button class="btn ghost" id="connectKey">חיבור</button>
+          </div>
+          <div class="inline">
+            <select id="askModel"></select>
+            <button class="btn ghost" id="askBtn">שאל על המשנה הפתוחה</button>
+          </div>
+          <p id="askResult" class="answer hidden"></p>
+        </div>
+        <div class="card">
+          <button class="btn ghost wide" id="newProjectBtn">יצירת פרויקט חדש לע&quot;נ</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</div>
+<script src="/app.js" defer></script>
+</body>
+</html>

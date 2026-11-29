@@ -1,0 +1,31 @@
+name: Deploy Mishna Lilui to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull, install and restart on VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/apps/mishna-lilui
+            git fetch origin main
+            git reset --hard origin/main
+            npm ci --omit=dev
+            node --check app/server.js
+            if pm2 describe mishna-lilui > /dev/null 2>&1; then
+              pm2 restart mishna-lilui --update-env
+            else
+              pm2 start ecosystem.config.cjs
+            fi
+            pm2 save
+            curl -fsS http://127.0.0.1:8788/api/health
